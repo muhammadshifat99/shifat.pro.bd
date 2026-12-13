@@ -20,6 +20,7 @@ export default function ContactSection() {
           gap={4}
           maxOpacity={0.7}
           seed={7}
+          variant="rain"
           fadeStart={0.3}
           fadeEnd={0.92}
         />

@@ -13,6 +13,7 @@ export function ContributionGrid({
   seed = 0,
   fadeStart = 0.42,
   fadeEnd = 0.96,
+  variant = "pond",
   className,
 }: {
   cellSize?: number;
@@ -21,11 +22,14 @@ export function ContributionGrid({
   seed?: number;
   fadeStart?: number;
   fadeEnd?: number;
+  /** pond = ripple rings (hero); rain = single slow-fading drops (contact) */
+  variant?: "pond" | "rain";
   className?: string;
 }) {
   return (
     <div
       data-grid
+      data-grid-style={variant}
       data-cell-size={cellSize}
       data-gap={gap}
       data-max-opacity={maxOpacity}

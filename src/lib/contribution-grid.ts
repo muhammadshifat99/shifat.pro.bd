@@ -1,14 +1,15 @@
 /**
- * Canvas logic for the contribution dot grid — "Pond Drizzle".
+ * Canvas logic for the contribution dot grid — two styles:
+ * "pond" (hero, Pond Drizzle): a raindrop lands on a random cell,
+ * brightens, then a soft ripple ring expands outward and fades,
+ * like drizzle on pond water. Sparse (2–4 drops/sec).
+ * "rain" (contact, Slow Rain Drops): single cells light up like
+ * raindrops and fade slowly — no ripple rings, calmer still.
  * Cells are rounded squares in five NPC-green intensity levels on
- * a calm static base pattern. Every so often a "raindrop" lands
- * on a random cell: it brightens, then a soft ripple ring of
- * brightening cells expands outward and fades, like drizzle on
- * pond water. Sparse (2–4 drops/sec), slow and gentle, but the
- * rings are clearly noticeable. ~20fps, pauses off-screen,
- * static under reduced-motion. First frame draws immediately
- * (static base pattern), drops ramp in over ~1s — visible from
- * load, no late pop or jolt.
+ * a calm static base pattern. ~20fps, pauses off-screen, static
+ * under reduced-motion. First frame draws immediately (static
+ * base pattern), drops ramp in over ~1s — visible from load,
+ * no late pop or jolt.
  */
 const LIGHT_LEVELS = ["#e6f0ea", "#b7ddc8", "#6fbf97", "#29835f", "#1d5c43"];
 const DARK_LEVELS = ["#14231b", "#1d5c43", "#29835f", "#35b57f", "#43c98a"];
@@ -37,6 +38,7 @@ export function initContributionGrid(container: HTMLElement) {
   const seed = Number(container.dataset.seed || 0);
   const fadeStart = Number(container.dataset.fadeStart || 0.42);
   const fadeEnd = Number(container.dataset.fadeEnd || 0.96);
+  const rain = container.dataset.gridStyle === "rain";
   const pitch = cellSize + gap;
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -101,13 +103,22 @@ export function initContributionGrid(container: HTMLElement) {
     const r3 = hash(dropCounter * 113.5 + seed * 271.9);
     drops.push({
       col: Math.floor(r1 * cols),
-      row: Math.floor(Math.pow(r2, 1.4) * rows),
+      // rain drops bias further into the unfaded upper area so
+      // single-cell drops stay visible above the feathered fade.
+      row: Math.floor(Math.pow(r2, rain ? 2.0 : 1.4) * rows),
       start: time,
-      duration: 1700 + r3 * 700, // 1.7–2.4s ripple life
-      maxRadius: 4.5 + r3 * 2, // expands ~4.5–6.5 cells
+      // pond: 1.7–2.4s ripple life; rain: 2.6–3.6s slow fade.
+      duration: rain ? 2600 + r3 * 1000 : 1700 + r3 * 700,
+      maxRadius: 4.5 + r3 * 2, // pond only: expands ~4.5–6.5 cells
     });
-    // Next drop in 250–500ms → 2–4 drops/sec, sparse and calm.
-    nextDropAt = time + 250 + hash(dropCounter * 71.7 + seed) * 250;
+    // pond: next drop in 250–500ms → 2–4 drops/sec.
+    // rain: next drop in 300–600ms → ~1.7–3.3 drops/sec, calmer
+    // than pond but single drops still clearly noticeable.
+    nextDropAt =
+      time +
+      (rain
+        ? 300 + hash(dropCounter * 71.7 + seed) * 300
+        : 250 + hash(dropCounter * 71.7 + seed) * 250);
   };
 
   const draw = (time: number) => {
@@ -133,7 +144,19 @@ export function initContributionGrid(container: HTMLElement) {
     // Ripple boost precomputed only inside each drop's bounding
     // box — the full-grid loop stays a cheap table lookup.
     boost.fill(0);
-    if (!reducedMotion) {
+    if (!reducedMotion && rain) {
+      // Slow Rain Drops: only the drop's own cell lights up —
+      // quick gentle rise, then a long slow fade. No rings.
+      for (const d of drops) {
+        const age = (time - d.start) / d.duration; // 0..1
+        if (age < 0 || age >= 1) continue;
+        const envelope =
+          age < 0.14
+            ? age / 0.14 // rise
+            : Math.pow(1 - (age - 0.14) / 0.86, 1.6); // slow fade
+        boost[d.col * rows + d.row] += envelope * 0.95 * easedRamp;
+      }
+    } else if (!reducedMotion) {
       for (const d of drops) {
         const age = (time - d.start) / d.duration; // 0..1
         if (age < 0 || age >= 1) continue;
