@@ -30,6 +30,12 @@ export default function WorkSection() {
                 <span className="flex items-center gap-x-3 flex-1 min-w-0">
                   <img
                     src={work.logoUrl}
+                    srcSet={
+                      work.logoUrl.endsWith(".png")
+                        ? "/work/npc-automators-logo-40.png 40w, /work/npc-automators-logo-80.png 80w"
+                        : undefined
+                    }
+                    sizes="(min-width: 768px) 40px, 32px"
                     alt={`${work.company} logo`}
                     width={80}
                     height={80}

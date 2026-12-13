@@ -67,7 +67,6 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
     shortcut: ["/favicon.ico"],
   },
-  manifest: "/manifest.webmanifest",
   openGraph: {
     title: TITLE,
     description: DATA.metaDescription,
@@ -232,7 +231,9 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/avatar.webp"
+          href="/avatar-128.webp"
+          imageSrcSet="/avatar-96.webp 96w, /avatar-128.webp 128w, /avatar-192.webp 192w, /avatar.webp 256w"
+          imageSizes="(min-width: 768px) 128px, 96px"
           type="image/webp"
           fetchPriority="high"
         />

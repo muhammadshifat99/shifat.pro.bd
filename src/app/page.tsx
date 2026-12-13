@@ -46,6 +46,8 @@ export default function Page() {
               <div className="relative z-10 w-fit">
                 <img
                   src={DATA.avatarUrl}
+                  srcSet="/avatar-96.webp 96w, /avatar-128.webp 128w, /avatar-192.webp 192w, /avatar.webp 256w"
+                  sizes="(min-width: 768px) 128px, 96px"
                   alt={`Portrait of ${DATA.name}`}
                   width={256}
                   height={256}

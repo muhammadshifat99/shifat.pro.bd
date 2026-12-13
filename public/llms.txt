@@ -6,12 +6,12 @@
 - Name: Muhammad Shifat (also known as Shifat NPC)
 - Role: Chief Marketing Officer (CMO) at NPC Automators (2026–Present); freelance web developer since 2020
 - Location: Bangladesh (works remotely)
-- Website: https://shifat.pro.bd
-- Email: muhammadshifat@yahoo.com
-- LinkedIn: https://linkedin.com/in/muhammadshifat99
-- GitHub: https://github.com/muhammadshifat99
-- X: https://x.com/ShifatNPC
-- Instagram: https://instagram.com/muhammadshifat99
+- Website: [shifat.pro.bd](https://shifat.pro.bd)
+- Email: [muhammadshifat@yahoo.com](mailto:muhammadshifat@yahoo.com)
+- LinkedIn: [linkedin.com/in/muhammadshifat99](https://linkedin.com/in/muhammadshifat99)
+- GitHub: [github.com/muhammadshifat99](https://github.com/muhammadshifat99)
+- X: [x.com/ShifatNPC](https://x.com/ShifatNPC)
+- Instagram: [instagram.com/muhammadshifat99](https://instagram.com/muhammadshifat99)
 
 ## Services
 - Custom AI Agents: an AI assistant that handles repetitive work on its own — answering common customer questions, sorting messages, and preparing replies for approval.
@@ -21,17 +21,17 @@
 - Digital Marketing: brand, content, and demand generation.
 
 ## About NPC Automators
-NPC Automators is an AI automation agency based in Bangladesh — "The A to Z Tech Guardian for Businesses" (https://www.npcautomators.com). It builds AI agents, workflow automation, AI integrations, custom automation systems, and internal dashboards for business owners, founders, and SMEs.
+NPC Automators is an AI automation agency based in Bangladesh — "The A to Z Tech Guardian for Businesses" ([npcautomators.com](https://www.npcautomators.com)). It builds AI agents, workflow automation, AI integrations, custom automation systems, and internal dashboards for business owners, founders, and SMEs.
 
 ## Technology stack
 Works primarily with TypeScript, React, and Next.js. Listed stack: 65 technologies across languages, frontend, mobile & desktop, backend, database, cloud & hosting, DevOps & tools, AI, and design.
 
 ## Featured projects
-- NPC Automators (https://www.npcautomators.com): custom software, websites, and AI automation for startups and businesses.
-- Poro Webzine (https://porowebzine.vercel.app): Bengali literary webzine.
-- Health Beauty Line (https://healthbeautyline.xyz): science-backed skincare & wellness guides.
-- This Website (https://shifat.pro.bd): Next.js static site.
+- NPC Automators ([npcautomators.com](https://www.npcautomators.com)): custom software, websites, and AI automation for startups and businesses.
+- [Poro Webzine](https://porowebzine.vercel.app): Bengali literary webzine.
+- [Health Beauty Line](https://healthbeautyline.xyz): science-backed skincare & wellness guides.
+- [This Website](https://shifat.pro.bd): Next.js static site.
 - Certificate Generator, Audio Library, Tuktak: web apps and experiments.
 
 ## Contact
-Email muhammadshifat@yahoo.com or connect on LinkedIn: https://linkedin.com/in/muhammadshifat99
+Email [muhammadshifat@yahoo.com](mailto:muhammadshifat@yahoo.com) or connect on [LinkedIn](https://linkedin.com/in/muhammadshifat99).

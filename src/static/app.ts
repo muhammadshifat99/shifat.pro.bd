@@ -50,8 +50,10 @@ function initNavbar() {
   const measure = () => {
     const btn = buttons.get(active);
     if (btn && segment) {
-      segment.style.width = `${btn.offsetWidth}px`;
-      segment.style.transform = `translateX(${btn.offsetLeft}px)`;
+      const w = btn.offsetWidth;
+      const x = btn.offsetLeft;
+      segment.style.width = `${w}px`;
+      segment.style.transform = `translateX(${x}px)`;
     }
   };
 
