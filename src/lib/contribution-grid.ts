@@ -1,11 +1,14 @@
 /**
- * Canvas logic for the contribution dot grid. Cells are rounded
- * squares in five NPC-green intensity levels; a diagonal wave
- * travels across (crest cells jump shade+opacity, trough dim,
- * occasional "commit" cells flash). ~30fps, pauses off-screen,
+ * Canvas logic for the contribution dot grid — "Pond Drizzle".
+ * Cells are rounded squares in five NPC-green intensity levels on
+ * a calm static base pattern. Every so often a "raindrop" lands
+ * on a random cell: it brightens, then a soft ripple ring of
+ * brightening cells expands outward and fades, like drizzle on
+ * pond water. Sparse (2–4 drops/sec), slow and gentle, but the
+ * rings are clearly noticeable. ~20fps, pauses off-screen,
  * static under reduced-motion. First frame draws immediately
- * (static base pattern), wave/sparkle ramp in over ~1s with
- * continuous phase — visible from load, no late pop or jolt.
+ * (static base pattern), drops ramp in over ~1s — visible from
+ * load, no late pop or jolt.
  */
 const LIGHT_LEVELS = ["#e6f0ea", "#b7ddc8", "#6fbf97", "#29835f", "#1d5c43"];
 const DARK_LEVELS = ["#14231b", "#1d5c43", "#29835f", "#35b57f", "#43c98a"];
@@ -13,6 +16,14 @@ const DARK_LEVELS = ["#14231b", "#1d5c43", "#29835f", "#35b57f", "#43c98a"];
 function hash(n: number) {
   const x = Math.sin(n) * 43758.5453123;
   return x - Math.floor(x);
+}
+
+interface Drop {
+  col: number;
+  row: number;
+  start: number;
+  duration: number;
+  maxRadius: number;
 }
 
 export function initContributionGrid(container: HTMLElement) {
@@ -34,10 +45,8 @@ export function initContributionGrid(container: HTMLElement) {
   let cols = 0;
   let rows = 0;
   let levels = new Uint8Array(0);
-  let phases = new Float32Array(0);
   let base = new Float32Array(0);
-  let wavePhase = new Float32Array(0);
-  let sparklePhase = new Float32Array(0);
+  let boost = new Float32Array(0);
   const buckets: number[][] = Array.from({ length: 55 }, () => []);
   let width = 0;
   let height = 0;
@@ -48,6 +57,10 @@ export function initContributionGrid(container: HTMLElement) {
   let started = false;
   let animating = false;
   let startTime = 0;
+  // Pond Drizzle state: active drops + next spawn time.
+  let drops: Drop[] = [];
+  let nextDropAt = 0;
+  let dropCounter = 0;
 
   const build = () => {
     width = container.clientWidth;
@@ -61,10 +74,8 @@ export function initContributionGrid(container: HTMLElement) {
     cols = Math.ceil(width / pitch);
     rows = Math.ceil(height / pitch);
     levels = new Uint8Array(cols * rows);
-    phases = new Float32Array(cols * rows);
     base = new Float32Array(cols * rows);
-    wavePhase = new Float32Array(cols * rows);
-    sparklePhase = new Float32Array(cols * rows);
+    boost = new Float32Array(cols * rows);
     for (let col = 0; col < cols; col++) {
       for (let row = 0; row < rows; row++) {
         const i = col * rows + row;
@@ -76,15 +87,27 @@ export function initContributionGrid(container: HTMLElement) {
           hash(col * 127.1 + row * 311.7 + seed * 74.7) * 0.68 + cluster * 0.42;
         levels[i] =
           score < 0.36 ? 0 : score < 0.6 ? 1 : score < 0.78 ? 2 : score < 0.92 ? 3 : 4;
-        phases[i] = hash(col * 57.3 + row * 191.9 + seed * 13.1) * Math.PI * 2;
         base[i] = (levels[i] / 4) * 0.5;
-        wavePhase[i] = -(col * 0.35 + row * 0.6) + phases[i] * 0.3;
-        sparklePhase[i] =
-          hash(col * 91.7 + row * 47.3 + seed * 29.1) > 0.92
-            ? phases[i] * 3.1
-            : -1;
       }
     }
+  };
+
+  const spawnDrop = (time: number) => {
+    dropCounter++;
+    // Deterministic-ish pseudo-random placement per drop, biased
+    // toward the unfaded upper area so ripples stay readable.
+    const r1 = hash(dropCounter * 127.1 + seed * 311.7 + time * 0.001);
+    const r2 = hash(dropCounter * 269.5 + seed * 183.3 + time * 0.0017);
+    const r3 = hash(dropCounter * 113.5 + seed * 271.9);
+    drops.push({
+      col: Math.floor(r1 * cols),
+      row: Math.floor(Math.pow(r2, 1.4) * rows),
+      start: time,
+      duration: 1700 + r3 * 700, // 1.7–2.4s ripple life
+      maxRadius: 4.5 + r3 * 2, // expands ~4.5–6.5 cells
+    });
+    // Next drop in 250–500ms → 2–4 drops/sec, sparse and calm.
+    nextDropAt = time + 250 + hash(dropCounter * 71.7 + seed) * 250;
   };
 
   const draw = (time: number) => {
@@ -102,8 +125,44 @@ export function initContributionGrid(container: HTMLElement) {
       ? 1
       : Math.min(1, Math.max(0, (time - startTime) / 1000));
     const easedRamp = ramp * ramp * (3 - 2 * ramp);
-    const waveT = time * 0.001366;
-    const sparkleT = time * 0.001826;
+
+    if (!reducedMotion && animating) {
+      if (nextDropAt && time >= nextDropAt) spawnDrop(time);
+      drops = drops.filter((d) => time - d.start < d.duration);
+    }
+    // Ripple boost precomputed only inside each drop's bounding
+    // box — the full-grid loop stays a cheap table lookup.
+    boost.fill(0);
+    if (!reducedMotion) {
+      for (const d of drops) {
+        const age = (time - d.start) / d.duration; // 0..1
+        if (age < 0 || age >= 1) continue;
+        const radius = age * d.maxRadius;
+        const fade = Math.sin(Math.min(1, age * 1.15) * Math.PI);
+        const reach = Math.ceil(radius + 2);
+        const c0 = Math.max(0, d.col - reach);
+        const c1 = Math.min(cols - 1, d.col + reach);
+        const r0 = Math.max(0, d.row - reach);
+        const r1 = Math.min(rows - 1, d.row + reach);
+        for (let col = c0; col <= c1; col++) {
+          for (let row = r0; row <= r1; row++) {
+            const dc = col - d.col;
+            const dr = row - d.row;
+            const dist = Math.sqrt(dc * dc + dr * dr);
+            const ring =
+              Math.exp(-Math.pow(dist - radius, 2) / 1.1) * 0.75;
+            const centre =
+              dist < 1.5
+                ? Math.exp(-dist * dist * 1.4) *
+                  Math.max(0, 1 - age * 2.2) *
+                  0.9
+                : 0;
+            boost[col * rows + row] += (ring + centre) * fade * easedRamp;
+          }
+        }
+      }
+    }
+
     for (let col = 0; col < cols; col++) {
       const x = col * pitch;
       for (let row = 0; row < rows; row++) {
@@ -112,17 +171,7 @@ export function initContributionGrid(container: HTMLElement) {
         if (reducedMotion) {
           intensity = Math.min(1, base[i] + Math.pow(0.55, 1.6) * 0.42);
         } else {
-          const waveRaw = 0.5 + 0.5 * Math.sin(waveT + wavePhase[i]);
-          const wave = Math.pow(waveRaw, 1.6);
-          const sp = sparklePhase[i];
-          const sparkle =
-            sp >= 0
-              ? Math.pow(Math.max(0, Math.sin(sparkleT + sp)), 10)
-              : 0;
-          intensity = Math.min(
-            1,
-            base[i] + (wave * 0.42 + sparkle * 0.45) * easedRamp
-          );
+          intensity = Math.min(1, base[i] + 0.1 + boost[i]);
         }
         const shade = Math.round(intensity * 4);
         // Feathered fade baked into alpha (was a CSS mask).
@@ -173,13 +222,14 @@ export function initContributionGrid(container: HTMLElement) {
   };
 
   // First frame ASAP (next animation frame, before paint): static
-  // base pattern visible immediately, wave ramps in over ~1s,
-  // loop runs from the start — no late pop, no sudden jolt.
+  // base pattern visible immediately, first drops land within a
+  // few hundred ms and ramp in over ~1s — no late pop, no jolt.
   const firstDraw = (time: number) => {
     build();
     started = true;
     startTime = time;
     lastDraw = time;
+    nextDropAt = time + 350;
     draw(time);
     startLoop();
   };
@@ -196,6 +246,10 @@ export function initContributionGrid(container: HTMLElement) {
       inView = entry.isIntersecting;
       if (!started) return;
       if (inView) {
+        // Resume drizzle fresh: clear stale drops so returning to
+        // the section never shows a burst of old ripples.
+        drops = [];
+        nextDropAt = performance.now() + 300;
         if (animating) {
           cancelAnimationFrame(raf);
           raf = requestAnimationFrame(loop);
