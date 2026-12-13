@@ -486,30 +486,54 @@ html.js-reveal .reveal.instant {
   }
 }
 
-/* Dynamic-Island available status: dot on the avatar corner expands
-   into a pill on load, holds, then collapses back to the dot. */
-.available-island {
+/* Dynamic-Island available status: the green dot stays FIXED on the
+   avatar corner; a pill layer behind it expands HORIZONTALLY from
+   the dot on load, holds, then collapses back into the dot.
+   Mobile (avatar left): pill grows rightward. md+ (avatar right):
+   pill grows leftward toward page centre. Pill height is constant;
+   only its width animates. */
+.available-island .island-text {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  width: 1.25rem;
+  padding-left: 1.625rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(23, 28, 26, 0.95);
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(-50%);
   transition:
     width 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
-    height 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
-    transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
-    background-color 0.3s ease,
+    opacity 0.2s ease,
     border-color 0.3s ease;
 }
-.available-island .island-text {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition:
-    opacity 0.25s ease,
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
 .available-island.expanded .island-text {
+  width: 10.5rem;
   opacity: 1;
-  transform: none;
-  transition-delay: 0.18s;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+@media (min-width: 768px) {
+  .available-island .island-text {
+    left: auto;
+    right: 0;
+    height: 2.25rem;
+    width: 1.5rem;
+    padding-left: 1.125rem;
+    padding-right: 2.125rem;
+  }
+  .available-island.expanded .island-text {
+    width: 10.5rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .available-island,
   .available-island .island-text {
     transition: none;
   }
@@ -525,58 +549,33 @@ html {
   display: none;
 }
 
-/* Available island states (server markup, JS toggles .expanded) */
+/* Available island anchor (server markup, JS toggles .expanded).
+   The anchor box IS the dot footprint and never moves or resizes;
+   only the pill layer (.island-text, above) grows sideways. */
 .available-island {
   position: absolute;
   z-index: 20;
   bottom: 0.25rem;
   left: 72px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  border-radius: 9999px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
   width: 1.25rem;
   height: 1.25rem;
-  background: var(--primary);
-  border: 3px solid var(--background);
 }
 .available-island .island-dot {
-  flex-shrink: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   border-radius: 9999px;
   background: var(--primary);
-  width: 0;
-  height: 0;
-  margin: 0;
-  transition: all 0.3s ease;
-}
-.available-island.expanded {
-  /* Mobile: drop below the avatar so the pill never covers the face */
-  transform: translateY(2.25rem);
-  width: 168px;
-  height: 2rem;
-  background: rgba(23, 28, 26, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-}
-.available-island.expanded .island-dot {
-  width: 0.625rem;
-  height: 0.625rem;
-  margin: 0 0.625rem;
+  border: 3px solid var(--background);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
 }
 @media (min-width: 768px) {
   .available-island {
     bottom: 0.375rem;
     left: auto;
     right: 0.375rem;
-    flex-direction: row-reverse;
     width: 1.5rem;
     height: 1.5rem;
-  }
-  .available-island.expanded {
-    transform: none;
-    width: 168px;
-    height: 2.25rem;
   }
 }
 

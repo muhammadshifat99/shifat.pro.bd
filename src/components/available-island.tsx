@@ -1,9 +1,11 @@
 /**
  * Dynamic-Island-style availability status on the avatar corner
- * (server markup; Interactions toggles .expanded on load: dot ->
- * "Available for work" pill for ~3s -> back to dot). Absolutely
- * positioned overlay, expands rightward on mobile (avatar left)
- * and leftward on md+ (avatar right). Reduced-motion: static dot.
+ * (server markup; Interactions toggles .expanded on load). The green
+ * dot never moves from the avatar corner; a pill layer behind it
+ * expands HORIZONTALLY from the dot ("Available for work", ~3.5s
+ * hold) then collapses back into the dot. Rightward on mobile
+ * (avatar left), leftward on md+ (avatar right). Reduced-motion:
+ * static dot.
  */
 export default function AvailableIsland() {
   return (
