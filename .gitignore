@@ -3,12 +3,8 @@
 # dependencies
 /node_modules
 /.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+.pnp.js
+.yarn/install-state.gz
 
 # testing
 /coverage
@@ -28,10 +24,12 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# local env files
+.env*.local
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -39,25 +37,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.content-collections
 
-# superpowers workspace
-.superpowers/
-
-# local dev/AI tooling (kept local, not for the public repo)
-.commandcode/
-AGENTS.md
-CLAUDE.md
-/docs/
-
-# working documents — drafts, exports and reports that inform the site but
-# are not part of it. Ignored rather than merely left unstaged so a
-# `git add -A` can't publish them.
-NPC_AUTOMATORS_Agency_Overview_v1.pdf
-shifat-seo-package.md
-seo-aeo-geo-toolkit-template.md
-seo-aeo-geo-toolkit.html
-# PageSpeed downloads carry a volatile hash in the filename, so match the
-# prefix rather than one exact name
-pagespeed.web.dev_analysis_*.png
-# screenshots saved for reference while working on SEO
-google search preview*.png
+# local build temp
+/.tmp/
