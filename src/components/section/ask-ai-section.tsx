@@ -3,7 +3,14 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Bot, ExternalLink, Send, Sparkles, User } from "lucide-react";
 
-import { DATA } from "@/data/resume";
+import {
+  SUGGESTED_QUESTIONS,
+  answerById,
+} from "@/data/ask-ai-answers";
+import {
+  answerQuestion,
+  preloadAskAiSemantic,
+} from "@/lib/ask-ai-matcher";
 import { SkillBrandIcon } from "@/components/skill-icons";
 import { cn } from "@/lib/utils";
 
@@ -13,107 +20,8 @@ type Message = {
   text: string;
 };
 
-const SUGGESTED_QUESTIONS = [
-  "Who is Muhammad Shifat?",
-  "What services does he offer?",
-  "What is NPC Automators?",
-  "What technologies does he use?",
-  "What projects has he built?",
-  "How can I contact him?",
-] as const;
-
 const EXTERNAL_QUERY =
   "Who is Muhammad Shifat? Search the web and give a summary of who they are, their work, and their website shifat.pro.bd";
-
-const services = DATA.skills.filter((skill) => skill.group === "services");
-const technologies = DATA.skills.filter(
-  (skill) => skill.group === "technologies"
-);
-const technologyCategories = Array.from(
-  technologies.reduce((categories, technology) => {
-    const category = technology.category ?? "Other";
-    categories.set(category, (categories.get(category) ?? 0) + 1);
-    return categories;
-  }, new Map<string, number>())
-);
-
-function serviceAnswer(name: string) {
-  const service = services.find((item) => item.name === name);
-  return service?.description ?? "";
-}
-
-function answerQuestion(rawQuestion: string) {
-  const question = rawQuestion.toLowerCase();
-
-  if (/price|pricing|cost|rate|charge|budget|fee/.test(question)) {
-    return `Pricing isn't listed on this portfolio. The best next step is to email Shifat at ${DATA.contact.email} with what you need, so he can understand the scope first.`;
-  }
-
-  if (/contact|email|hire|reach|message|talk|call/.test(question)) {
-    return `You can email Shifat at ${DATA.contact.email}, connect on LinkedIn (${DATA.contact.social.LinkedIn.url}), or find him on GitHub (${DATA.contact.social.GitHub.url}).`;
-  }
-
-  if (/npc automators|npc\b|agency|company/.test(question)) {
-    return "NPC Automators is an AI automation agency based in Bangladesh. It builds AI agents, workflow automation, AI integrations, custom automation systems, and internal dashboards for business owners, founders, and SMEs. Shifat is its Chief Marketing Officer (CMO).";
-  }
-
-  if (/project|portfolio|built|build|work examples|case stud/.test(question)) {
-    const projects = DATA.projects
-      .map((project) => `• ${project.title} — ${project.description}`)
-      .join("\n");
-    return `Here are the projects currently featured on this portfolio:\n${projects}`;
-  }
-
-  if (/technolog|stack|tool|language|framework|skill/.test(question)) {
-    const categories = technologyCategories
-      .map(([category, count]) => `${category} (${count})`)
-      .join(", ");
-    return `Shifat works primarily with TypeScript, React, and Next.js. His listed stack has ${technologies.length} technologies across ${technologyCategories.length} areas: ${categories}.`;
-  }
-
-  if (/service|offer|help with|what does|what can|do for/.test(question)) {
-    const list = services.map((service) => `• ${service.name}`).join("\n");
-    return `Shifat helps business owners and founders replace repetitive manual work with AI-driven systems. His services are:\n${list}`;
-  }
-
-  if (/experience|job|role|cmo|freelance|background|career/.test(question)) {
-    return "Shifat is Chief Marketing Officer at NPC Automators (2026–Present), where he leads brand, content, and demand generation. He has also worked as a freelance web developer since 2020, building websites and web apps end to end.";
-  }
-
-  if (/where|location|based|country|bangladesh/.test(question)) {
-    return "Shifat is based in Bangladesh. His freelance work is listed as Bangladesh (Remote).";
-  }
-
-  if (/marketing|brand|content|demand|growth|seo|social/.test(question)) {
-    return serviceAnswer("Digital Marketing");
-  }
-
-  if (/dashboard|analytics|report|internal tool/.test(question)) {
-    return serviceAnswer("Internal Dashboards");
-  }
-
-  if (/workflow|automat|manual|follow-up|follow up|process/.test(question)) {
-    return serviceAnswer("Workflow Automation");
-  }
-
-  if (/agent|chatbot|assistant|ai\b|artificial intelligence/.test(question)) {
-    return serviceAnswer("Custom AI Agents");
-  }
-
-  if (/website|web app|web development|landing page|frontend|full-stack|full stack/.test(question)) {
-    return "Shifat builds websites and web apps, working primarily with TypeScript, React, and Next.js. As a freelance web developer since 2020, he handles projects end to end — scoping, implementation, and deployment.";
-  }
-
-  if (/who|about|shifat|introduce|summary/.test(question)) {
-    return DATA.summary.split("\n\n")[0];
-  }
-
-  if (/^(hi|hello|hey|assalamu|সালাম)\b/.test(question)) {
-    return "Hello! Ask me about Shifat's work, services, technology stack, projects, or how to contact him.";
-  }
-
-  return `I don't have that detail in the information on this portfolio. Try asking about Shifat's services, stack, projects, experience, or contact details — or email him at ${DATA.contact.email}.`;
-}
 
 export default function AskAiSection() {
   const [messages, setMessages] = useState<Message[]>([
@@ -125,8 +33,8 @@ export default function AskAiSection() {
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [typingStatus, setTypingStatus] = useState("");
   const nextId = useRef(1);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -139,16 +47,14 @@ export default function AskAiSection() {
     }
   }, [messages, isTyping]);
 
-  useEffect(
-    () => () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    },
-    []
-  );
 
-  const ask = (rawQuestion: string) => {
+  const ask = (rawQuestion: string, answerId?: string) => {
     const question = rawQuestion.trim();
     if (!question || isTyping) return;
+
+    // First real chat interaction starts the one-time semantic
+    // model download. Suggested chips still answer immediately.
+    void preloadAskAiSemantic();
 
     const userMessage: Message = {
       id: nextId.current++,
@@ -157,19 +63,27 @@ export default function AskAiSection() {
     };
     setMessages((current) => [...current, userMessage]);
     setInput("");
+    setTypingStatus("");
     setIsTyping(true);
 
-    timeoutRef.current = setTimeout(() => {
-      setMessages((current) => [
-        ...current,
-        {
-          id: nextId.current++,
-          role: "assistant",
-          text: answerQuestion(question),
-        },
-      ]);
-      setIsTyping(false);
-    }, 650);
+    const answerPromise = answerId
+      ? Promise.resolve(answerById(answerId))
+      : answerQuestion(question, { onProgress: setTypingStatus });
+    const minimumTyping = new Promise((resolve) =>
+      window.setTimeout(resolve, 650)
+    );
+
+    void Promise.all([
+      answerPromise.catch(() => answerById("__fallback__")),
+      minimumTyping,
+    ]).then(([answer]) => {
+        setMessages((current) => [
+          ...current,
+          { id: nextId.current++, role: "assistant", text: answer },
+        ]);
+        setTypingStatus("");
+        setIsTyping(false);
+      });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -254,10 +168,17 @@ export default function AskAiSection() {
               >
                 <Bot className="size-4" />
               </div>
-              <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-muted px-4 py-3.5">
-                <span className="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
-                <span className="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]" />
-                <span className="size-2 animate-bounce rounded-full bg-primary" />
+              <div className="rounded-2xl rounded-tl-sm bg-muted px-4 py-3.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
+                  <span className="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]" />
+                  <span className="size-2 animate-bounce rounded-full bg-primary" />
+                </div>
+                {typingStatus && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {typingStatus}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -266,13 +187,13 @@ export default function AskAiSection() {
         <div className="mt-5 flex flex-wrap gap-2">
           {SUGGESTED_QUESTIONS.map((question) => (
             <button
-              key={question}
+              key={question.id}
               type="button"
               disabled={isTyping}
-              onClick={() => ask(question)}
+              onClick={() => ask(question.label, question.id)}
               className="pressable rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {question}
+              {question.label}
             </button>
           ))}
         </div>
@@ -284,6 +205,7 @@ export default function AskAiSection() {
           <input
             id="ask-ai-question"
             value={input}
+            onFocus={() => void preloadAskAiSemantic()}
             onChange={(event) => setInput(event.target.value)}
             disabled={isTyping}
             placeholder="Ask about Shifat’s work, services, or projects…"

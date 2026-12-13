@@ -3,99 +3,18 @@
  * section nears the viewport). Markup/classes/answers identical to
  * the React version; replaces the server-rendered placeholder.
  */
-import { DATA } from "@/data/resume";
 import { PATHS } from "@/components/skill-icons";
-
-const SUGGESTED_QUESTIONS = [
-  "Who is Muhammad Shifat?",
-  "What services does he offer?",
-  "What is NPC Automators?",
-  "What technologies does he use?",
-  "What projects has he built?",
-  "How can I contact him?",
-] as const;
+import {
+  SUGGESTED_QUESTIONS,
+  answerById,
+} from "@/data/ask-ai-answers";
+import {
+  answerQuestion,
+  preloadAskAiSemantic,
+} from "@/lib/ask-ai-matcher";
 
 const EXTERNAL_QUERY =
   "Who is Muhammad Shifat? Search the web and give a summary of who they are, their work, and their website shifat.pro.bd";
-
-const services = DATA.skills.filter((skill) => skill.group === "services");
-const technologies = DATA.skills.filter(
-  (skill) => skill.group === "technologies"
-);
-const technologyCategories = Array.from(
-  technologies.reduce((categories, technology) => {
-    const category = technology.category ?? "Other";
-    categories.set(category, (categories.get(category) ?? 0) + 1);
-    return categories;
-  }, new Map<string, number>())
-);
-
-function serviceAnswer(name: string) {
-  const service = services.find((item) => item.name === name);
-  return service?.description ?? "";
-}
-
-function answerQuestion(rawQuestion: string) {
-  const question = rawQuestion.toLowerCase();
-
-  if (/price|pricing|cost|rate|charge|budget|fee/.test(question)) {
-    return `Pricing isn't listed on this portfolio. The best next step is to email Shifat at ${DATA.contact.email} with what you need, so he can understand the scope first.`;
-  }
-  if (/contact|email|hire|reach|message|talk|call/.test(question)) {
-    return `You can email Shifat at ${DATA.contact.email}, connect on LinkedIn (${DATA.contact.social.LinkedIn.url}), or find him on GitHub (${DATA.contact.social.GitHub.url}).`;
-  }
-  if (/npc automators|npc\b|agency|company/.test(question)) {
-    return "NPC Automators is an AI automation agency based in Bangladesh. It builds AI agents, workflow automation, AI integrations, custom automation systems, and internal dashboards for business owners, founders, and SMEs. Shifat is its Chief Marketing Officer (CMO).";
-  }
-  if (/project|portfolio|built|build|work examples|case stud/.test(question)) {
-    const projects = DATA.projects
-      .map((project) => `• ${project.title} — ${project.description}`)
-      .join("\n");
-    return `Here are the projects currently featured on this portfolio:\n${projects}`;
-  }
-  if (/technolog|stack|tool|language|framework|skill/.test(question)) {
-    const categories = technologyCategories
-      .map(([category, count]) => `${category} (${count})`)
-      .join(", ");
-    return `Shifat works primarily with TypeScript, React, and Next.js. His listed stack has ${technologies.length} technologies across ${technologyCategories.length} areas: ${categories}.`;
-  }
-  if (/service|offer|help with|what does|what can|do for/.test(question)) {
-    const list = services.map((service) => `• ${service.name}`).join("\n");
-    return `Shifat helps business owners and founders replace repetitive manual work with AI-driven systems. His services are:\n${list}`;
-  }
-  if (/experience|job|role|cmo|freelance|background|career/.test(question)) {
-    return "Shifat is Chief Marketing Officer at NPC Automators (2026–Present), where he leads brand, content, and demand generation. He has also worked as a freelance web developer since 2020, building websites and web apps end to end.";
-  }
-  if (/where|location|based|country|bangladesh/.test(question)) {
-    return "Shifat is based in Bangladesh. His freelance work is listed as Bangladesh (Remote).";
-  }
-  if (/marketing|brand|content|demand|growth|seo|social/.test(question)) {
-    return serviceAnswer("Digital Marketing");
-  }
-  if (/dashboard|analytics|report|internal tool/.test(question)) {
-    return serviceAnswer("Internal Dashboards");
-  }
-  if (/workflow|automat|manual|follow-up|follow up|process/.test(question)) {
-    return serviceAnswer("Workflow Automation");
-  }
-  if (/agent|chatbot|assistant|ai\b|artificial intelligence/.test(question)) {
-    return serviceAnswer("Custom AI Agents");
-  }
-  if (
-    /website|web app|web development|landing page|frontend|full-stack|full stack/.test(
-      question
-    )
-  ) {
-    return "Shifat builds websites and web apps, working primarily with TypeScript, React, and Next.js. As a freelance web developer since 2020, he handles projects end to end — scoping, implementation, and deployment.";
-  }
-  if (/who|about|shifat|introduce|summary/.test(question)) {
-    return DATA.summary.split("\n\n")[0];
-  }
-  if (/^(hi|hello|hey|assalamu|সালাম)\b/.test(question)) {
-    return "Hello! Ask me about Shifat's work, services, technology stack, projects, or how to contact him.";
-  }
-  return `I don't have that detail in the information on this portfolio. Try asking about Shifat's services, stack, projects, experience, or contact details — or email him at ${DATA.contact.email}.`;
-}
 
 const lucide = (name: string, cls: string, inner: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${name} ${cls}" aria-hidden="true">${inner}</svg>`;
@@ -175,7 +94,7 @@ function init() {
       <div class="mt-5 flex flex-wrap gap-2">
         ${SUGGESTED_QUESTIONS.map(
           (q) =>
-            `<button type="button" data-question="${q}" class="pressable rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">${q}</button>`
+            `<button type="button" data-question="${q.label}" data-answer-id="${q.id}" class="pressable rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">${q.label}</button>`
         ).join("")}
       </div>
       <form data-chat-form class="mt-4 flex gap-2">
@@ -221,9 +140,14 @@ function init() {
   );
   scrollToBottom();
 
-  const ask = (rawQuestion: string) => {
+  const ask = (rawQuestion: string, answerId?: string) => {
     const question = rawQuestion.trim();
     if (!question || isTyping) return;
+
+    // First real chat interaction starts the one-time semantic
+    // model download. Suggested chips still answer immediately.
+    void preloadAskAiSemantic();
+
     scrollEl.appendChild(messageHtml("user", question));
     input.value = "";
     isTyping = true;
@@ -234,28 +158,53 @@ function init() {
     typing.setAttribute("aria-label", "AI is typing");
     typing.innerHTML = `
       <div aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted text-primary">${BOT}</div>
-      <div class="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-muted px-4 py-3.5">
-        <span class="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]"></span>
-        <span class="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]"></span>
-        <span class="size-2 animate-bounce rounded-full bg-primary"></span>
+      <div class="rounded-2xl rounded-tl-sm bg-muted px-4 py-3.5">
+        <div class="flex items-center gap-1.5">
+          <span class="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]"></span>
+          <span class="size-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]"></span>
+          <span class="size-2 animate-bounce rounded-full bg-primary"></span>
+        </div>
+        <p data-typing-status class="mt-2 hidden text-xs text-muted-foreground"></p>
       </div>`;
     scrollEl.appendChild(typing);
     scrollToBottom();
 
-    window.setTimeout(() => {
-      typing.remove();
-      scrollEl.appendChild(
-        messageHtml("assistant", answerQuestion(question))
-      );
-      isTyping = false;
-      syncDisabled();
-      scrollToBottom();
-    }, 650);
+    const status = typing.querySelector<HTMLElement>("[data-typing-status]");
+    const startedAt = Date.now();
+    const answerPromise = answerId
+      ? Promise.resolve(answerById(answerId))
+      : answerQuestion(question, {
+          onProgress: (message) => {
+            if (!status) return;
+            status.textContent = message;
+            status.classList.remove("hidden");
+            scrollToBottom();
+          },
+        });
+
+    void answerPromise
+      .catch(() => answerById("__fallback__"))
+      .then(async (answer) => {
+        const remaining = 650 - (Date.now() - startedAt);
+        if (remaining > 0) {
+          await new Promise((resolve) => window.setTimeout(resolve, remaining));
+        }
+        typing.remove();
+        scrollEl.appendChild(messageHtml("assistant", answer));
+        isTyping = false;
+        syncDisabled();
+        scrollToBottom();
+      });
   };
 
   chips.forEach((chip) =>
-    chip.addEventListener("click", () => ask(chip.dataset.question || ""))
+    chip.addEventListener("click", () =>
+      ask(chip.dataset.question || "", chip.dataset.answerId)
+    )
   );
+  input.addEventListener("focus", () => void preloadAskAiSemantic(), {
+    once: true,
+  });
   input.addEventListener("input", syncDisabled);
   form.addEventListener("submit", (event) => {
     event.preventDefault();

@@ -486,22 +486,24 @@ html.js-reveal .reveal.instant {
   }
 }
 
-/* Dynamic-Island available status: the green dot stays FIXED on the
-   avatar corner; a pill layer behind it expands HORIZONTALLY from
-   the dot on load, holds, then collapses back into the dot.
-   Mobile (avatar left): pill grows rightward. md+ (avatar right):
-   pill grows leftward toward page centre. Pill height is constant;
-   only its width animates. */
+/* Dynamic-Island available status: exact iPhone-style geometry.
+   The green dot stays FIXED on the avatar corner and sits at the
+   CENTER of the pill's circular end-cap at all times:
+   pill height = 2 x end-cap radius, and the pill is offset by
+   (dot size - pill height) / 2 so the semicircle's centre is the
+   dot centre. Only pill width animates; the dot never moves.
+   Mobile (avatar left): pill grows rightward from the left cap.
+   md+ (avatar right): pill grows leftward from the right cap. */
 .available-island .island-text {
   position: absolute;
   top: 50%;
-  left: 0;
+  /* (20px dot - 32px pill) / 2 = -6px: left cap centre = dot centre. */
+  left: -0.375rem;
   z-index: 0;
   display: flex;
   align-items: center;
   height: 2rem;
-  width: 1.25rem;
-  padding-left: 1.625rem;
+  width: 2rem;
   overflow: hidden;
   border-radius: 9999px;
   background: rgba(23, 28, 26, 0.95);
@@ -515,22 +517,32 @@ html.js-reveal .reveal.instant {
     opacity 0.2s ease,
     border-color 0.3s ease;
 }
+.available-island .island-text::before {
+  content: "";
+  flex: 0 0 2.125rem;
+}
 .available-island.expanded .island-text {
-  width: 10.5rem;
+  width: 10.875rem;
   opacity: 1;
   border-color: rgba(255, 255, 255, 0.1);
 }
 @media (min-width: 768px) {
   .available-island .island-text {
     left: auto;
-    right: 0;
+    /* (24px dot - 36px pill) / 2 = -6px: right cap centre = dot centre. */
+    right: -0.375rem;
     height: 2.25rem;
-    width: 1.5rem;
-    padding-left: 1.125rem;
-    padding-right: 2.125rem;
+    width: 2.25rem;
+  }
+  .available-island .island-text::before {
+    flex-basis: 1.125rem;
+  }
+  .available-island .island-text::after {
+    content: "";
+    flex: 0 0 2.5rem;
   }
   .available-island.expanded .island-text {
-    width: 10.5rem;
+    width: 10.875rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
