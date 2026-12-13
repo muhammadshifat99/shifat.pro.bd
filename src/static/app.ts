@@ -21,9 +21,9 @@ const VOLUME_X =
 const VOLUME_2 =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2 size-[18px]" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></svg>';
 
-function initNavbar() {
+function initNavbar(): (() => void) | undefined {
   const nav = document.querySelector<HTMLElement>('nav[aria-label="Primary"]');
-  if (!nav) return;
+  if (!nav) return undefined;
   const segment = nav.querySelector<HTMLElement>(":scope > span[aria-hidden]");
   const buttons = new Map<SectionId, HTMLAnchorElement>();
   nav
@@ -292,6 +292,63 @@ function initNavbar() {
   idle(() => {
     setActive(computeActive());
     measure();
+  });
+
+  return playClick;
+}
+
+/* ---------------- Hero CTA ---------------- */
+
+function initHeroCta(playClick?: () => void) {
+  const wrap = document.querySelector<HTMLElement>("[data-hero-cta]");
+  if (!wrap) return;
+
+  wrap.querySelectorAll<HTMLElement>("a, button").forEach((el) => {
+    el.addEventListener("click", () => playClick?.());
+  });
+
+  const scrollLink = wrap.querySelector<HTMLAnchorElement>(
+    "[data-smooth-scroll]"
+  );
+  scrollLink?.addEventListener("click", (e) => {
+    const target = document.getElementById(
+      scrollLink.dataset.smoothScroll || ""
+    );
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    try {
+      history.replaceState(null, "", `#${target.id}`);
+    } catch {}
+  });
+
+  const copyBtn = wrap.querySelector<HTMLButtonElement>("[data-copy-email]");
+  const copyLabel = copyBtn?.querySelector<HTMLElement>("[data-copy-label]");
+  let copyTimer: number | null = null;
+  copyBtn?.addEventListener("click", async () => {
+    const email = copyBtn.dataset.copyEmail || "";
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(email);
+      ok = true;
+    } catch {
+      // Fallback for older browsers / non-secure contexts.
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = email;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {}
+    }
+    if (copyLabel) copyLabel.textContent = ok ? "Copied ✓" : email;
+    if (copyTimer) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      if (copyLabel) copyLabel.textContent = "Copy email";
+    }, 2000);
   });
 }
 
@@ -562,5 +619,5 @@ document
   .querySelectorAll<HTMLElement>("[data-year]")
   .forEach((el) => (el.textContent = String(new Date().getFullYear())));
 
-initNavbar();
+initHeroCta(initNavbar());
 initInteractions();

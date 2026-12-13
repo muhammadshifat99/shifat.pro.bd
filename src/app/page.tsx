@@ -15,6 +15,7 @@ import TechStackShell from "@/components/section/tech-stack-shell";
 import Reveal from "@/components/reveal";
 import StatRow from "@/components/stat-row";
 import AvailableIsland from "@/components/available-island";
+import { ArrowDown, Copy, Mail } from "lucide-react";
 
 const BLUR_FADE_DELAY = 0.04;
 
@@ -59,6 +60,39 @@ export default function Page() {
               </div>
             </BlurFade>
           </div>
+          <BlurFade delay={BLUR_FADE_DELAY * 2} yOffset={8}>
+              <div
+                data-hero-cta
+                className="flex flex-wrap items-center gap-x-3 gap-y-2"
+              >
+                <a
+                  href={`mailto:${DATA.contact.email}?subject=Project%20enquiry`}
+                  className="pressable-primary inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/25 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <Mail className="size-4" aria-hidden />
+                  Email me about your project
+                </a>
+                <a
+                  href="#projects"
+                  data-smooth-scroll="projects"
+                  className="pressable inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background/60 px-5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  See my work
+                  <ArrowDown className="size-4" aria-hidden />
+                </a>
+                <button
+                  type="button"
+                  data-copy-email={DATA.contact.email}
+                  aria-label={`Copy email address ${DATA.contact.email}`}
+                  className="pressable inline-flex min-h-11 min-w-[7.5rem] items-center justify-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <Copy className="size-3.5" aria-hidden />
+                  <span data-copy-label aria-live="polite">
+                    Copy email
+                  </span>
+                </button>
+              </div>
+          </BlurFade>
           <StatRow />
         </div>
       </section>
