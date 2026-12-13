@@ -103,7 +103,7 @@ export default function Navbar() {
         delete root.dataset.themeVt;
       });
   };
-  const btnRefs = useRef<Partial<Record<SectionId, HTMLButtonElement | null>>>(
+  const btnRefs = useRef<Partial<Record<SectionId, HTMLAnchorElement | null>>>(
     {}
   );
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -328,13 +328,16 @@ export default function Navbar() {
           />
         )}
         {SECTIONS.map(({ id, label, icon: Icon }) => (
-          <button
+          <a
             key={id}
             ref={(el) => {
               btnRefs.current[id] = el;
             }}
-            type="button"
-            onClick={() => goTo(id)}
+            href={`#${id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              goTo(id);
+            }}
             aria-label={label}
             title={label}
             aria-current={active === id ? "true" : undefined}
@@ -350,7 +353,7 @@ export default function Navbar() {
             <span className="hidden text-sm font-medium md:inline">
               {label}
             </span>
-          </button>
+          </a>
         ))}
         <span aria-hidden className="mx-0.5 h-6 w-px shrink-0 bg-white/15 min-[560px]:mx-1" />
         {socials.map(([name, social]) => {

@@ -25,9 +25,9 @@ function initNavbar() {
   const nav = document.querySelector<HTMLElement>('nav[aria-label="Primary"]');
   if (!nav) return;
   const segment = nav.querySelector<HTMLElement>(":scope > span[aria-hidden]");
-  const buttons = new Map<SectionId, HTMLButtonElement>();
+  const buttons = new Map<SectionId, HTMLAnchorElement>();
   nav
-    .querySelectorAll<HTMLButtonElement>("[data-nav-id]")
+    .querySelectorAll<HTMLAnchorElement>("[data-nav-id]")
     .forEach((btn) => buttons.set(btn.dataset.navId as SectionId, btn));
   const themeBtn = nav.querySelector<HTMLButtonElement>(
     'button[aria-label^="Switch to"]'
@@ -156,7 +156,8 @@ function initNavbar() {
   window.setTimeout(measure, 350);
 
   buttons.forEach((btn, id) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
       setActive(id);
       playClick();
       spyLock = true;
@@ -171,7 +172,9 @@ function initNavbar() {
     });
   });
 
-  nav.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+  nav
+    .querySelectorAll<HTMLAnchorElement>("a[href]:not([data-nav-id])")
+    .forEach((a) => {
     a.addEventListener("click", playClick);
   });
 

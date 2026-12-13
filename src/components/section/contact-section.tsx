@@ -4,7 +4,7 @@ import { DATA } from "@/data/resume";
 
 export default function ContactSection() {
   return (
-    <div className="tessel-card rounded-[1.75rem] p-10 relative">
+    <div className="tessel-card rounded-[1.75rem] px-10 pb-10 pt-14 relative">
       <div className="absolute -top-4 border border-white/40 bg-primary z-10 rounded-full px-4 py-1 left-1/2 -translate-x-1/2 shadow-lg shadow-primary/25">
         <span className="text-background text-sm font-medium">Contact</span>
       </div>

@@ -53,7 +53,7 @@ export function CoreStack() {
       <div className="rounded-2xl border border-border/70 bg-card/60 p-3.5 ring-1 ring-border/20 sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-foreground">Core stack</h3>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium tabular-nums text-primary">
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#1b5e43] dark:text-primary">
             {highlights.length} of {TECH_ITEMS.length}
           </span>
         </div>

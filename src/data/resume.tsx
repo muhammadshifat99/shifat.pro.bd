@@ -24,7 +24,7 @@ export const DATA = {
   locationLink: "",
   description: "Helping businesses grow with websites, AI & automation",
   metaDescription:
-    "Muhammad Shifat — CMO at NPC Automators, an AI automation agency in Bangladesh. Building AI agents, workflow systems, and full-stack apps.",
+    "I build websites and automate repetitive work for small businesses. Based in Bangladesh, working remotely. Email me about your project.",
   summary:
     "Muhammad Shifat (Shifat NPC) is the Chief Marketing Officer at NPC Automators, an AI automation agency based in Bangladesh. A digital marketing enthusiast and full-stack developer, he works primarily in TypeScript, React, and Next.js — building AI agents and automation systems, and running the marketing that drives business growth.\n\nI started as a full-stack developer in the React and Next.js ecosystem, then moved into AI automation — and into digital marketing, which turned out to be the same job from the other end. Now I split my time between turning repetitive business processes into \"invisible employees\" and getting those systems in front of the people who need them.\n\nNPC Automators works with business owners, founders, and SMEs who want to cut operational overhead through automation rather than hiring more staff.",
   avatarUrl: "/avatar.webp",

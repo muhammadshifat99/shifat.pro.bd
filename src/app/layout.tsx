@@ -5,7 +5,7 @@ import { DATA } from "@/data/resume";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const TITLE = `${DATA.name} | Helping businesses grow with websites, AI & automation`;
+const TITLE = "Muhammad Shifat | Websites & AI Automation, Bangladesh";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -23,22 +23,6 @@ export const metadata: Metadata = {
     template: `%s | ${DATA.name}`,
   },
   description: DATA.metaDescription,
-  keywords: [
-    "Muhammad Shifat",
-    "Shifat NPC",
-    "NPC Automators",
-    "AI automation",
-    "AI agents",
-    "workflow automation",
-    "AI integration",
-    "internal dashboards",
-    "digital marketing",
-    "full-stack developer",
-    "TypeScript",
-    "React",
-    "Next.js",
-    "Bangladesh",
-  ],
   authors: [{ name: DATA.name, url: DATA.url }],
   creator: DATA.name,
   publisher: DATA.name,
@@ -77,6 +61,9 @@ export const metadata: Metadata = {
     firstName: "Muhammad",
     lastName: "Shifat",
     username: "muhammadshifat99",
+    images: [
+      { url: "/og.png", width: 1200, height: 630, alt: DATA.name },
+    ],
   },
   robots: {
     index: true,
@@ -94,6 +81,7 @@ export const metadata: Metadata = {
     description: DATA.metaDescription,
     card: "summary_large_image",
     creator: "@ShifatNPC",
+    images: ["/og.png"],
   },
 };
 
@@ -120,7 +108,19 @@ const JSON_LD = {
         url: "https://www.npcautomators.com",
         slogan: "The A to Z Tech Guardian for Businesses",
       },
+      makesOffer: [
+        "Business websites",
+        "Custom AI Agents",
+        "Workflow Automation",
+        "AI Integration",
+        "Internal Dashboards",
+        "Digital Marketing",
+      ].map((name) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name },
+      })),
       knowsAbout: [
+        "Business websites",
         "AI agents",
         "Workflow automation",
         "AI integration",
@@ -179,7 +179,7 @@ const JSON_LD = {
           name: "What services does Muhammad Shifat offer?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Custom AI Agents, Workflow Automation, AI Integration, Internal Dashboards, and Digital Marketing — helping business owners and founders replace repetitive manual work with AI-driven systems.",
+            text: "Business Websites, Custom AI Agents, Workflow Automation, AI Integration, Internal Dashboards, and Digital Marketing — helping business owners and founders replace repetitive manual work with AI-driven systems.",
           },
         },
         {
@@ -241,12 +241,14 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
-        {/* Theme init before paint: stored choice, default light. */}
+        {/* Theme init before paint: stored choice wins, otherwise
+            follow the device's prefers-color-scheme. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
               "try{var t=localStorage.getItem('theme');" +
-              "if(t==='dark'){document.documentElement.classList.add('dark');" +
+              "if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))" +
+              "{document.documentElement.classList.add('dark');" +
               "document.documentElement.style.colorScheme='dark'}}catch(e){}",
           }}
         />
@@ -262,6 +264,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-background font-sans antialiased relative">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
           {/* Animated GitHub-contribution-style dot grid behind the hero,
               both modes; feathered fade before the text below. */}
           <div
@@ -277,7 +285,7 @@ export default function RootLayout({
               fadeEnd={0.96}
             />
           </div>
-          <div className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+          <div id="main-content" tabIndex={-1} className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6 outline-none">
             {children}
           </div>
           <Navbar />

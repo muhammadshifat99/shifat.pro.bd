@@ -73,11 +73,6 @@ export default function Page() {
           <Reveal>
             <h2 className="text-xl font-bold">Why Work With Me</h2>
           </Reveal>
-          {DATA.whyMe.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nothing here yet — shifat.pro.bd does not list any of this.
-            </p>
-          )}
           <div className="grid gap-3">
             {DATA.whyMe.map((paragraph, id) => (
               <Reveal key={paragraph.slice(0, 24)} delay={id * 70}>
@@ -94,11 +89,6 @@ export default function Page() {
           <Reveal>
             <h2 className="text-xl font-bold">Work Experience</h2>
           </Reveal>
-          {DATA.work.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              No work experience is listed on shifat.pro.bd yet.
-            </p>
-          )}
           <Reveal delay={80}>
             <WorkSection />
           </Reveal>
@@ -144,7 +134,7 @@ export default function Page() {
           <AskAiLazy />
         </Reveal>
       </section>
-      <section id="contact" className="cv-auto">
+      <section id="contact" className="cv-auto pt-5">
         <Reveal>
           <ContactSection />
         </Reveal>
