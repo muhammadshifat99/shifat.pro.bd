@@ -1,8 +1,8 @@
-# Muhammad Shifat — Portfolio
+# Muhammad Shifat | Websites & AI Automation, Bangladesh
 
-Personal portfolio website for **Muhammad Shifat** — AI Automation & Digital Marketing Expert, CMO at NPC Automators. Content taken from [shifat.pro.bd](https://shifat.pro.bd); see `DATA_INVENTORY.md` for the data inventory and known gaps.
+Personal portfolio website for **Muhammad Shifat** — helping businesses grow with websites, AI & automation. CMO at NPC Automators, based in Bangladesh, working remotely. Live at [shifat.pro.bd](https://shifat.pro.bd).
 
-Built with Next.js, shadcn/ui and Magic UI. Based on the [dillionverma/portfolio](https://github.com/dillionverma/portfolio) template (MIT).
+Built with Next.js, shadcn/ui and Magic UI, exported as a fully static site for GitHub Pages. Based on the [dillionverma/portfolio](https://github.com/dillionverma/portfolio) template (MIT).
 
 ## Run locally
 

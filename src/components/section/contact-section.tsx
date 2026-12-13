@@ -32,7 +32,7 @@ export default function ContactSection() {
           Want to chat? Email me at{" "}
           <Link
             href={`mailto:${DATA.contact.email}`}
-            className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+            className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm inline-flex min-h-11 items-center px-1 -my-3 align-middle"
           >
             {DATA.contact.email}
           </Link>{" "}

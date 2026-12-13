@@ -4,10 +4,16 @@
 export interface ServicePlain {
   name: string;
   description: string;
-  icon: "bot" | "workflow" | "blocks" | "dashboard" | "megaphone";
+  icon: "globe" | "bot" | "workflow" | "blocks" | "dashboard" | "megaphone";
 }
 
 export const SERVICES: ServicePlain[] = [
+  {
+    name: "Business Websites",
+    icon: "globe",
+    description:
+      "A fast, clear website that explains what you do and makes it easy for customers to contact you. Works well on phones.",
+  },
   {
     name: "Custom AI Agents",
     icon: "bot",

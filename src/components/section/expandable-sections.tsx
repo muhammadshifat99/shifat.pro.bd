@@ -2,6 +2,7 @@ import {
   Blocks,
   Bot,
   ChevronDown,
+  Globe,
   LayoutDashboard,
   Megaphone,
   Workflow,
@@ -10,6 +11,7 @@ import { SERVICES } from "@/data/plain";
 import Reveal from "@/components/reveal";
 
 const SERVICE_ICONS = {
+  globe: Globe,
   bot: Bot,
   workflow: Workflow,
   blocks: Blocks,
@@ -46,7 +48,7 @@ export function AboutExpandable({ summary }: { summary: string }) {
           data-more-label="See more"
           aria-expanded="false"
           aria-controls="about-more"
-          className="pressable inline-flex w-fit cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-primary ring-2 ring-border/20 hover:bg-primary/10 active:bg-primary/15"
+          className="pressable inline-flex min-h-11 w-fit cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium text-primary ring-2 ring-border/20 hover:bg-primary/10 active:bg-primary/15"
         >
           <span data-toggle-label>See more</span>
           <ChevronDown

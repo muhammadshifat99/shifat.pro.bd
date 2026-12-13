@@ -3,6 +3,7 @@ import { Python } from "@/components/ui/svgs/python";
 import { Nodejs } from "@/components/ui/svgs/nodejs";
 import { FolderKanban, HomeIcon } from "lucide-react";
 import {
+  Globe,
   Bot,
   Workflow,
   Blocks,
@@ -33,6 +34,13 @@ export const DATA = {
     // Descriptions are plain-language versions of his own site lines:
     // "I help business owners and founders replace repetitive manual work
     // with AI-driven systems." No claims/stats beyond shifat.pro.bd.
+    {
+      name: "Business Websites",
+      icon: Globe,
+      group: "services",
+      description:
+        "A fast, clear website that explains what you do and makes it easy for customers to contact you. Works well on phones.",
+    },
     {
       name: "Custom AI Agents",
       icon: Bot,

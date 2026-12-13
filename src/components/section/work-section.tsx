@@ -25,7 +25,7 @@ export default function WorkSection() {
                 data-accordion-button
                 aria-expanded="false"
                 aria-controls={panelId}
-                className="flex w-full cursor-pointer items-center gap-x-3 justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                className="flex min-h-11 w-full cursor-pointer items-center gap-x-3 justify-between py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
               >
                 <span className="flex items-center gap-x-3 flex-1 min-w-0">
                   <img

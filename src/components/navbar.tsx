@@ -58,7 +58,7 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 
 export default function Navbar() {
   const [active, setActive] = useState<SectionId>("hero");
-  const [seg, setSeg] = useState<{ x: number; w: number }>({ x: 4, w: 40 });
+  const [seg, setSeg] = useState<{ x: number; w: number }>({ x: 4, w: 44 });
   const [soundOn, setSoundOn] = useState(false);
   const [isDark, setIsDark] = useState(false);
 
@@ -311,7 +311,7 @@ export default function Navbar() {
   ];
 
   const iconBtn =
-    "pressable-dark flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-white active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A]";
+    "pressable-dark relative flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:z-20 hover:bg-white/10 hover:text-white active:bg-white/15 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A] max-[559px]:-mx-[2px] max-[380px]:-mx-[5px]";
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-2">
@@ -323,7 +323,7 @@ export default function Navbar() {
         {(
           <span
             aria-hidden
-            className="absolute top-1 left-0 h-10 rounded-full bg-[#29835F] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-6px_rgba(41,131,95,0.8)] transition-[transform,width] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none min-[560px]:h-11"
+            className="absolute top-1 left-0 h-11 rounded-full bg-[#29835F] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-6px_rgba(41,131,95,0.8)] transition-[transform,width] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ width: seg.w, transform: `translateX(${seg.x}px)` }}
           />
         )}
@@ -343,7 +343,7 @@ export default function Navbar() {
             aria-current={active === id ? "true" : undefined}
             data-nav-id={id}
             className={cn(
-              "pressable-dark relative z-10 flex size-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A] min-[560px]:size-11 md:h-11 md:w-auto md:px-3.5",
+              "pressable-dark relative z-10 flex size-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A] max-[559px]:-mx-[2px] max-[380px]:-mx-[5px] md:h-11 md:w-auto md:px-3.5",
               active === id
                 ? "text-white"
                 : "text-neutral-300 hover:text-white active:opacity-70"
@@ -379,7 +379,7 @@ export default function Navbar() {
           onClick={toggleTheme}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
           title={isDark ? "Light mode" : "Dark mode"}
-          className="pressable-dark flex size-10 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-white active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A]"
+          className="pressable-dark relative flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:z-20 hover:bg-white/10 hover:text-white active:bg-white/15 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#43C98A] max-[559px]:-mx-[2px] max-[380px]:-mx-[5px]"
         >
           <span className="relative block size-5" aria-hidden="true">
             <Moon
